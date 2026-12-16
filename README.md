@@ -1,4 +1,3 @@
-<!doctype html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
@@ -68,6 +67,17 @@ nav .menu a:hover{background:none;border-bottom-color:var(--accent)}
 .intro{color:var(--soft);margin-bottom:24px}
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:24px}
 .shelf .cover{margin-bottom:12px}
+.contact{display:grid;grid-template-columns:1fr 1.2fr;gap:48px;align-items:start}
+.contact p{margin-bottom:16px;overflow-wrap:anywhere}
+.social{display:flex;flex-wrap:wrap;gap:10px}
+.social a{padding:8px 18px;border:2px solid var(--accent);border-radius:40px;text-decoration:none;font-weight:700}
+form{background:var(--card);padding:28px;border-radius:18px}
+label{display:block;font-weight:700;margin-bottom:4px}
+input,textarea{width:100%;font:inherit;color:inherit;padding:10px 12px;margin-bottom:16px;border:1px solid #c5d3ce;border-radius:10px;background:var(--bg)}
+textarea{resize:vertical}
+form .btn{border:0;font:700 1rem "Nunito Sans",system-ui,sans-serif;cursor:pointer}
+.note{font-size:.9rem;color:var(--soft);margin:8px 0 0}
+@media(max-width:700px){.contact{grid-template-columns:1fr}}
 </style>
 </head>
 <body id="top">
@@ -154,11 +164,25 @@ nav .menu a:hover{background:none;border-bottom-color:var(--accent)}
 </section>
 
 <section id="contact" class="band">
-  <div class="wrap narrow">
-    <h2>Say hello</h2>
-    <p>Readers, parents and librarians are all welcome.</p>
-    <a class="btn" href="mailto:alison@alisongardinerauthor.com">Email me</a>
-    <a class="btn alt" href="https://www.facebook.com/eridorbooks/">Facebook</a>
+  <div class="wrap contact">
+    <div>
+      <h2>Say hello</h2>
+      <p>Readers, parents and librarians are all welcome. Send me a message, or find me online.</p>
+      <p><a href="mailto:alison@alisongardinerauthor.com">alison@alisongardinerauthor.com</a></p>
+      <div class="social">
+        <a href="https://www.facebook.com/eridorbooks/">Facebook</a>
+        <!-- Replace each # with the profile address -->
+        <a href="#" data-todo>LinkedIn</a>
+        <a href="#" data-todo>Instagram</a>
+      </div>
+    </div>
+    <form id="form">
+      <label for="name">Your name</label><input id="name" name="name" autocomplete="name" required>
+      <label for="email">Your email</label><input id="email" name="email" type="email" autocomplete="email" required>
+      <label for="message">Message</label><textarea id="message" name="message" rows="6" required></textarea>
+      <button class="btn" type="submit">Send message</button>
+      <p class="note" id="status" role="status">Your details are only used to reply. <a href="https://alisongardinerauthor.com/privacyterms/">Privacy policy</a></p>
+    </form>
   </div>
 </section>
 </main>
@@ -171,6 +195,25 @@ const tabs=[...document.querySelectorAll('[role=tab]')];
 function show(t){tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);document.getElementById(x.getAttribute('aria-controls')).hidden=!on})}
 tabs.forEach((t,i)=>{t.onclick=()=>show(t);t.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=tabs[(i+d+tabs.length)%tabs.length];n.focus();show(n)}}});
 show(tabs[0]);
+// To send straight from the page, paste a form service address here (e.g. from Formspree).
+const ENDPOINT='';
+const form=document.getElementById('form'),note=document.getElementById('status');
+form.onsubmit=async e=>{
+  e.preventDefault();
+  const d=new FormData(form);
+  if(!ENDPOINT){
+    location.href='mailto:alison@alisongardinerauthor.com?subject='+encodeURIComponent('Website message from '+d.get('name'))+'&body='+encodeURIComponent(d.get('message')+'\n\n'+d.get('name')+'\n'+d.get('email'));
+    note.textContent='Your email app should open with the message ready to send. If it does not, email alison@alisongardinerauthor.com.';
+    return;
+  }
+  note.textContent='Sending…';
+  try{
+    const r=await fetch(ENDPOINT,{method:'POST',body:d,headers:{Accept:'application/json'}});
+    if(!r.ok)throw 0;
+    form.reset();note.textContent='Thank you, your message has been sent.';
+  }catch{note.textContent='Sorry, that did not send. Please email alison@alisongardinerauthor.com.';}
+};
+document.querySelectorAll('[data-todo]').forEach(a=>a.onclick=e=>e.preventDefault());
 </script>
 </body>
 </html>
